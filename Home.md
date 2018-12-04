@@ -1,7 +1,5 @@
 # IXIAN Project
 
-Welcome to the Ixian wiki pages.
-
 ## About IXIAN
 
 Ixian DLT is a revolutionary blockchain that brings several innovative advantages, such as processing a high volume of micro-transactions quickly while consuming a low amount of processing power, disk space and energy. 
