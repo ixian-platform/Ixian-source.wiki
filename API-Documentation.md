@@ -7,7 +7,7 @@ Sends transaction to a specified recipient address and amount.
 ### Input parameters:
 | Parameter | Type | Description |
 | --- | --- | --- |
-| to | String | List of Base58 encoded recipient addresses with their amounts, separated by '.' character (i.e. address1_amount1.address2_amount2) |
+| to | String | List of Base58 encoded recipient addresses with their amounts, separated by '-' character (i.e. address1_amount1-address2_amount2) |
 
 ### Output:
 - success JSON encoded transaction details with error field 0
