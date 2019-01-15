@@ -5,13 +5,22 @@ Ixian uses HTTP GET requests for communication with the API and always responds 
 ## Add Transaction
 Sends transaction to a specified recipient address and amount.
 ### Input parameters:
-| Parameter | Type | Description |
-| --- | --- | --- |
-| to | String | List of Base58 encoded recipient addresses with their amounts, separated by '-' character (i.e. address1_amount1-address2_amount2) |
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| to | String | Yes | List of Base58 encoded recipient addresses with their amounts. Amounts are separated by '_' character. Addresses are separated by '-' character (i.e. address1_amount1-address2_amount2) |
+| from | String | No | List of Base58 encoded sending addresses with their amounts. Amounts are separated by '_' character. Addresses are separated by '-' character (i.e. address1_amount1-address2_amount2). All addresses must belong to the same private key. If no from parameter is specified, it will be automatically generated, where the addresses with least IxiCash will be spent first. |
+| fee | Number | No | Transaction fee, specified in IxiCash per kB. If no fee parameter is specified, the default (which is also the minimum) 0.00005 IxiCash per kB will be used. |
 
 ### Output:
-- success JSON encoded transaction details with error field 0
+- success JSON encoded transaction details in result field with error field 0
 - fail JSON encoded details with error field non 0 and errorMsg field explaining the error
+
+### Errors:
+| Error code | Description |
+| --- | --- |
+| RPC_TRANSACTION_ERROR | |
+| RPC_WALLET_INSUFFICIENT_FUNDS | |
+
 
 ### Example:
 GET http://localhost:8081/addtransaction?to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_1000
@@ -27,17 +36,20 @@ GET http://localhost:8081/addtransaction?to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzet
 ## Get Balance
 Returns balance of the specified address.
 ### Input parameters:
-| Parameter | Type | Description |
-| --- | --- | --- |
-| address | String | Base58 encoded recipient address |
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| address | String | Yes | Base58 encoded recipient address |
 
 ### Output:
-- success - returns address balance
+- success address balance in result field with error field 0
+- fail JSON encoded details with error field non 0 and errorMsg field explaining the error
 
 ### Example:
 GET http://localhost:8081/getbalance?address=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix
 
-```"2.00053865"```
+```
+{"result":"0.00102720","error":null,"id":null}
+```
 
 ***
 
