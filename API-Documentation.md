@@ -137,5 +137,44 @@ GET http://localhost:8081/status
 {"result":{"Node Version":"xdc-0.6.1","Network type":"mainnet","My time":1547593763,"Network time difference":0,"My External IP":"192.168.1.2","Queues":"Rcv: 0, RcvTx: 0, SendClients: 0, SendServers: 0, Storage: 0, Logging: 0","Node Deprecation Block Limit":216000,"DLT Status":"Active","Block Processor Status":"Running","Block Height":160032,"Block Version":2,"Required Consensus":11,"Wallets":101,"Presences":19,"Supply":"2035087741.69244695","Applied TX Count":196964,"Unapplied TX Count":0,"WS Checksum":"f82fcd19a88cba475ca2a6f148989a01cc0b4bffab2fdb1fe43960472d3271c6","WS Delta Checksum":"f82fcd19a88cba475ca2a6f148989a01cc0b4bffab2fdb1fe43960472d3271c6","Network Clients":[],"Network Servers":[],"Masters":14,"Relays":0,"Clients":0,"Workers":6},"error":null,"id":null}
 ```
 ## Miner stats
+Returns miner stats of the node.
+### Input parameters:
+None
+
+### Output:
+- success miner stats in result field with error field 0
+- fail JSON encoded details with error field non 0 and errorMsg field explaining the error
+
+### Example:
+GET http://localhost:8081/minerstats
+```
+{"result":{"Hashrate":355,"Search Mode":"randomLowestDifficulty","Current Block":147503,"Current Difficulty":18415861802195466418,"Solved Blocks (Local)":0,"Solved Blocks (Network)":4025,"Empty Blocks":15975,"Last Solved Block":0,"Last Solved Block Time":"Never"},"error":null,"id":null}
+```
 ## Block Height
+Returns current block height of the node.
+### Input parameters:
+None
+
+### Output:
+- success block height in result field with error field 0
+- fail JSON encoded details with error field non 0 and errorMsg field explaining the error
+
+### Example:
+GET http://localhost:8081/blockheight
+```
+{"result":160046,"error":null,"id":null}
+```
 ## Supply
+Returns current total IxiCash supply.
+### Input parameters:
+None
+
+### Output:
+- success total IxiCash supply in result field with error field 0
+- fail JSON encoded details with error field non 0 and errorMsg field explaining the error
+
+### Example:
+GET http://localhost:8081/supply
+```
+{"result":"2035089369.76325076","error":null,"id":null}
+```
