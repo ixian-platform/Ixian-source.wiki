@@ -281,3 +281,19 @@ GET http://localhost:8081/supply
 ```
 {"result":"2035089369.76325076","error":null,"id":null}
 ```
+
+## Generate New Address
+Generates new address for receiving and spending IxiCash.
+
+### Input parameters:
+None
+
+### Output:
+- success new address in result field with error field 0
+- fail JSON encoded details with error field non 0 and errorMsg field explaining the error
+
+### Example:
+GET http://localhost:8081/generatenewaddress
+```
+{"result":"1H4yASZrxhyEm3EWg9oFS1Y6LQer2N4A8mZQoqR5ZbfCKyMpJ","error":null,"id":null}
+```
