@@ -88,7 +88,7 @@ Returns last 10 blocks.
 None
 
 ### Output:
-- success block data in result field with error field 0
+- success list of blocks in result field with error field 0
 - fail JSON encoded details with error field non 0 and errorMsg field explaining the error
 
 ### Example:
@@ -148,7 +148,7 @@ Returns the information about a specified address/wallet.
 None
 
 ### Output:
-- success balance list in result field with error field 0
+- success wallet information in result field with error field 0
 - fail JSON encoded details with error field non 0 and errorMsg field explaining the error
 
 ### Example:
@@ -156,34 +156,18 @@ GET http://localhost:8081/getwallet?id=1HT1RvL3bujSsy3q4FR86Kfe8ixwdQVcGf27qcSry
 ```
 {"result":{"id":"1HT1RvL3bujSsy3q4FR86Kfe8ixwdQVcGf27qcSryUFmV15d3","balance":"1000000.21450536","type":"Normal","requiredSigs":"1","allowedSigners":"null","extraData":"null","publicKey":"00020000d24ad47d604b714a9438f56b24aa3c85b66e6a25bbab62a0beb10932678afdbca5e4227b190c26a62a46c42ba733705c8d8dcc27ca30d789d6c1529292179ff28e21575f12eb8ad0362ee1cc6e3490e4f30a6787299a45f0fc27bfaca7a2d150f64bf7f443a3f5ad75e4ab92128a0ff7f2f3477340f69ba3fef37409edb32aa63ab4579e5bff683405f9a723b14c2d425abb560ed66a96c30af4ac5630b8c8712f8dded9ba2dba3eaa2eab658c94efceb73f42aaa3185cc23f3429d322dda57e54571c94974d47d07d240d147a34fe6836c73798aec2501ac491e8e7ebca971782c61ed794e5a7ba6dc6db35f57699a5553d79e1a4ce70bc4c07eb9b7b14d578c301260fbf409b47d362f469952ee042d635945b98fff88b0d9574603541fff85936fc6d3a9c8b4cd0b27d218f3910673db6528220bdb50a5e0e8b3ba71720cd0680311db764c5377b1d39ab5e55f643de8c6ad90ad845867393426da5a7646db9a7c3709d28ceafcb4c96cfab961b02a800bab8affc31addf8af0e2f66b0e4173ac05b1cf3c096de19b8efef81ddd320ff5bbb2c3e18b3d5ebc5b3e8277ef594c8cdf57165eca451c0545524f8a97163b0fa575882bba5da01b44de492f976d1fb43ffabfd706692225a8799c3e6fa7cd60dfae3c98062d6b4878349bfe8ab700c68d82d7809685c871dcedfbc11b00dcd2e0810c683d26beb547c5d1e69cb503000000010001"},"error":null,"id":null}
 ```
-## Wallet List
-Returns the balances of a wallet of this node.
-### Input parameters:
-None
-
-### Output:
-- success balance list in result field with error field 0
-- fail JSON encoded details with error field non 0 and errorMsg field explaining the error
-
-### Example:
-GET http://localhost:8081/mywallet
-```
-{"result":[["18EKVKBPy8wb4LrwUGZsU41FeX9a9ci5dV4WBEDurQVPfUt3Z","1000.19528648"]],"error":null,"id":null}
-```
 ## Presence List
-Returns the balances of a wallet of this node.
+Returns the presence list information.
 ### Input parameters:
 None
 
 ### Output:
-- success balance list in result field with error field 0
+- success presence list in result field with error field 0
 - fail JSON encoded details with error field non 0 and errorMsg field explaining the error
 
 ### Example:
-GET http://localhost:8081/mywallet
-```
-{"result":[["18EKVKBPy8wb4LrwUGZsU41FeX9a9ci5dV4WBEDurQVPfUt3Z","1000.19528648"]],"error":null,"id":null}
-```
+GET http://localhost:8081/pl
+
 ## Clients
 Returns a list of clients that are connected to this node.
 ### Input parameters:
