@@ -1,4 +1,4 @@
-[Add Transaction](#add-transaction)
+[[Add Transaction|add-transaction]]
 [Add MultiSig Transaction](#Add-MultiSig-Transaction)
 [Add MultiSig Key](#Add-MultiSig-Key)
 [Delete MultiSig Key](#Delete-MultiSig-Key)
