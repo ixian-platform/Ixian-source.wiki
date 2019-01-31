@@ -1,5 +1,3 @@
-!!! UNDER CONSTRUCTION !!!
-
 Ixian uses HTTP GET requests for communication with the API and always responds with a JSON response in the body of the HTTP response.
 
 The response looks generally like this:
@@ -71,6 +69,7 @@ Generates a new IXI transaction to transfer funds between wallets. Multiple 'fro
 | RPC_VERIFY_ERROR | The transaction does not pass verification - this usually means that no usable `"from"` addresses were present, or there was something wrong with the signing key. |
 | RPC_WALLET_INSUFFICIENT_FUNDS | Address or addresses specified have insufficient balance to be used for the transaction. |
 | RPC_TRANSACTION_ERROR | An error occured while adding the transaction, check log file for details |
+| RPC_INTERNAL_ERROR | An unexpected error occured within the node. Please see the node log for details. |
 
 ### Example:
 GET http://localhost:8081/addtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq_10000-1PC5kubyLvTmsf16CugqHpBG8B8PK4YjcfSjjLMqbUi8YvkQ_5000to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
@@ -118,7 +117,11 @@ Returns balance of the specified address.
 - fail: JSON encoded details with a non-null error and a null result:
 
 ### Errors:
-No errors are returned. Attempting to read the balance for an invalid address will yield "0.00000000".
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unexpected error occured within the node. Please see the node log for details. |
+
+Note: No error is returned if attempting to read the balance for a nonexistant wallet. In this case, a balance of "0.00000000" is returned.
 
 ### Example:
 GET http://localhost:8081/getbalance?address=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix
@@ -141,14 +144,15 @@ Returns specified block data.
 | --- | --- | --- | --- |
 | num | Number | Yes | Block number to retrieve. |
 
-### Output:
-- success: block details are returned as a JSON object and the error field is set to null
-- fail: JSON encoded details with a non-null error and a null result:
-
 ### Errors:
 | Error | Description |
 | --- | --- |
 | RPC_INVALID_PARAMETER | The specified block number was invalid. |
+| RPC_INTERNAL_ERROR | An unexpected error occured within the node. Please see the node log for details. |
+
+### Output:
+- success: block details are returned as a JSON object and the error field is set to null
+- fail: JSON encoded details with a non-null error and a null result:
 
 ### Example:
 GET http://localhost:8081/getblock?num=50
@@ -243,6 +247,8 @@ Returns specified block data with full transactions included.
 | Error | Description |
 | --- | --- |
 | RPC_INVALID_PARAMETER | The specified block number was invalid. |
+| RPC_INTERNAL_ERROR | An unknown error occured while fetching the block. |
+
 
 ### Output:
 - success: block details are returned as a JSON object and the error field is set to null
@@ -320,6 +326,7 @@ Returns the information about a specified transaction.
 | Error | Description |
 | --- | --- |
 | RPC_INVALID_PARAMETER | The specified transaction id was invalid. |
+| RPC_INTERNAL_ERROR | An unknown error occured while fetching the transaction details. |
 
 ### Output:
 - success: transaction information JSON encoded in the result field with the error field set to null
@@ -366,7 +373,9 @@ Returns all the wallets in the node's wallet file and their balances.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: result field contains JSON-encoded list of wallets and balances and the with error field is set to null
@@ -394,7 +403,9 @@ Returns the primary public key of this node.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: public key in the result field with the error field set to null
@@ -422,7 +433,11 @@ Returns the information about a specified address/wallet.
 | id | String | Yes | Wallet address to retrieve |
 
 ### Errors:
-No errors are returned. Attempting to get the details of an invalid value will return empty data (no public key, balance = 0)
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
+
+Note: Attempting to get the details of an invalid value will return empty data (no public key, balance = 0)
 
 ### Output:
 - success: wallet information JSON-encoded in the result field with the error field set to null
@@ -455,7 +470,9 @@ Returns the presence list information.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: presence list JSON-encoded in the result field with the error field set to null
@@ -500,7 +517,9 @@ Returns a list of clients that are connected to this node.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: list of clients JSON-encoded in the result field with the error field set to null
@@ -529,7 +548,9 @@ Returns a list of servers that this node is connected to.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: list of servers JSON-encoded in the result field with the error field set to null
@@ -559,7 +580,9 @@ Returns the list of applied transactions in the redacted window.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: transaction list JSON-encoded in the result field with the error field set to null
@@ -609,7 +632,9 @@ Returns the list of unapplied transactions in the memory pool.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: unapplied transaction list JSON-encoded in the result field with the error field set to null
@@ -656,7 +681,9 @@ Returns the status of the node.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: status JSON-encoded in tje result field with the error field set to null
@@ -710,7 +737,9 @@ Returns miner stats of the node.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: miner stats JSON-encoded in the result field with the error field set to null
@@ -746,7 +775,9 @@ Returns current block height of the node.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: block height as an ulong in the result field with the error field set to null
@@ -772,7 +803,9 @@ Returns current total IxiCash supply in the network.
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: IXI supply as a decimal number in the result field with the error field set to null
@@ -795,7 +828,9 @@ Generates new address for receiving and spending IxiCash, using the node's publi
 None
 
 ### Errors:
-No errors are returned.
+| Error | Description |
+| --- | --- |
+| RPC_INTERNAL_ERROR | An unknown error occured in the node. Please check the node log for details. |
 
 ### Output:
 - success: new address in the result field with the error field set to null
