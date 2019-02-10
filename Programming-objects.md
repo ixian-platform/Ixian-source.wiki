@@ -16,7 +16,7 @@ Represents the fundamental structure of a DLT block, a basic object of the block
 | version | int | Block version. Current active version = 3. |
 | blockChecksum | byte[] | SHA512 checksum of the block contents. Please note that the checksum does not include the signatures. (See: signatureFreezeChecksum) |
 | lastBlockChecksum | byte[] | Checksum for the previous block in the chain. (blockNum - 1) |
-| walletStateChecksum | byte[] | Checksum of the contents of the [Wallet State](#Wallet State) |
+| walletStateChecksum | byte[] | Checksum of the contents of the [Wallet State](#Wallet-State) |
 | signatureFreezeChecksum | byte[] | Checksum for the fifth-previous block's signature fields. This 'locks' the signature field for the block `blockNum-5`. |
 | timestamp | long | Unix epoch value, representing the moment this block was generated. (One second precision.) |
 | difficulty | ulong | PoW Difficulty value, representing the hashing difficulty to calculate a `PoW Solution` for this block. (link wiki page on pow) |
