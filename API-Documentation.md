@@ -49,6 +49,13 @@ The structure of the `"result"` field is dependent on the type of query - please
 
 ## Add Transaction
 Generates a new IXI transaction to transfer funds between wallets. Multiple 'from' wallets with different amounts may be specified, as well as multiple target wallets and amounts.
+
+Note: If you do not specify `from`, the required funds and fee will be deducted from the node's addresses (the order is unspecified). Multiple addresses may be used if the first one chosen does not have sufficient funds.
+Alternatively, if you do specify `from`, your total amount must include the required transaction fee. The transaction fee may be calculated in multiple ways:
+ - Call the API `createtransaction`, which will generate a transaction object but not send it to the network. In this way you can measure the object's size and calculate an appropriate fee. This API takes the same parameters as `addtransaction`.
+ - Call the API `calculatetransactionfee`, which will return the required fee amount for the given transaction. This API takes the same parameters as `addtransaction`.
+ - Use the `autofee` parameter, which will deduct the required transaction fee from the first specified `from` address. The address must have sufficient funds to cover both the amount and fee. You can change the order of `from` addresses to ensure this.
+ 
 ### Method: `addtransaction`
 ### Input parameters:
 | Parameter | Type | Required | Description |
@@ -56,6 +63,7 @@ Generates a new IXI transaction to transfer funds between wallets. Multiple 'fro
 | to | String | Yes | List of Base58 encoded recipient addresses with their amounts. Amounts are separated by '_' character. Addresses are separated by '-' character (i.e. address1_amount1-address2_amount2) |
 | from | String | No | List of Base58 encoded sending addresses with their amounts. Amounts are separated by '_' character. Addresses are separated by '-' character (i.e. address1_amount1-address2_amount2). All addresses must belong to the same private key. If no from parameter is specified, it will be automatically generated, where the addresses with least IxiCash will be spent first. |
 | fee | Number | No | Transaction fee, specified in IxiCash per kB. If no fee parameter is specified, the default (which is also the minimum) 0.00005 IxiCash per kB will be used. |
+| autofee | Boolean | No | If specified, the system will automatically deduct the required fee from the first address given in `from`. This parameter is not required if you have included the appropriate fees somewhere in the `from` list, or are not specifying the `from` list at all. |
 
 ### Output:
 - success: transaction details are returned as a JSON object and the error field is set to null:
@@ -68,11 +76,11 @@ Generates a new IXI transaction to transfer funds between wallets. Multiple 'fro
 | RPC_INVALID_PARAMS | Invalid `"from"` amounts, or invalid `"to"` addresses or amounts were specified. |
 | RPC_VERIFY_ERROR | The transaction does not pass verification - this usually means that no usable `"from"` addresses were present, or there was something wrong with the signing key. |
 | RPC_WALLET_INSUFFICIENT_FUNDS | Address or addresses specified have insufficient balance to be used for the transaction. |
-| RPC_TRANSACTION_ERROR | An error occured while adding the transaction, check log file for details |
+| RPC_TRANSACTION_ERROR | An error occured while adding the transaction, check the message and log file for details. |
 | RPC_INTERNAL_ERROR | An unexpected error occured within the node. Please see the node log for details. |
 
 ### Example:
-GET http://localhost:8081/addtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq_10000-1PC5kubyLvTmsf16CugqHpBG8B8PK4YjcfSjjLMqbUi8YvkQ_5000to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
+GET http://localhost:8081/addtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq_10000-1PC5kubyLvTmsf16CugqHpBG8B8PK4YjcfSjjLMqbUi8YvkQ_5000&to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000&autofee=true
 
 ```
 {
@@ -81,7 +89,7 @@ GET http://localhost:8081/addtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53Drjc
 		"version": 2,
 		"blockHeight": "15",
 		"nonce": "47961",
-		"signature": "537b159c193f97acb4927e6946a0da8f2af4cf919c18f1fd7e2c4676e8a4e05cc4105a778b6cac2c729b2a60516c16f52a1e4723444cdf899dd0d72ff439b06d817b356871f380f5e2b45ad53651d368a643a5427ae206c21bd3462d9116f00656eb185f3d28fba47fb0aea2c72554497f4d5a62b19240617ba1a591180c43e966026117cfb69a39c9aa50e33605b277ea91ab0483896264b54e9ac52982ec87f60131762843d0f516f4706490ac6e52f5b9bd08a19c8a15b5a8bf14571bdf6ad8bd813404a7a37bc8b04bf2cbab3bd8d8b1599932241c797f6411757f12de73546f9f227c84008951ce3b685b0fd7e8ec59d81971a24d545be517282928e6ef7dc3adb03960eb4da5452b1997aa3a8452a6844cc4e6c6c061a351937e4e082f6017cd535695a1ae2aa44ea250fc4668048efbebc3d3dcdee09149fffa8129aca7fc5b4885482576853834b99593f38147a5487efe09645547855ef8ac14ea38ae6b3f8d449cafda2b563954293c764074a3ee7a57837d3e654fad1b47f02c7d407e87b91c6118cce12b7f7bc21f930606a2235ab41d159eb34ed868214cd4f2670acb1d6642e8b55a39b56207e8a6b1ffbd4ca273625a4d430b02edf4bf0d258381accdb1a65e70074f08b8c2af75637d1624a31933edbc2845c8047e2968d0676a60510c92565d92310d3217f63355169617a99af82efd8c43e70c2ce2d7c2",
+		"signature": "537b1..0c2ce2d7c2",
 		"pubKey": "1FUryQwQL5bs83yxnf5ywkkBDZjV6XezBz5BmMX5ioCRsRVmj",
 		"timeStamp": "1547587273",
 		"type": "0",
@@ -97,6 +105,106 @@ GET http://localhost:8081/addtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53Drjc
 		},
 		"fee": "0.00005000"
 	},
+	"error": null,
+	"id": null
+}
+```
+
+***
+
+## Create Transaction
+Generates a new IXI transaction, but doesn't add it to the Transaction Pool. This enables manual TX fee calculations and features such as offline transactions.
+
+Note: If you do not specify `from`, the required funds and fee will be deducted from the node's addresses (the order is unspecified). Multiple addresses may be used if the first one chosen does not have sufficient funds.
+If you do specify `from`, it will not include any transaction fees. It is up to the caller of this API to examine the returned Transaction object and add the fee in the `from` list. This allows greater flexibility than `autofee` or not specifying the `from` list.
+ 
+### Method: `createtransaction`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| to | String | Yes | List of Base58 encoded recipient addresses with their amounts. Amounts are separated by '_' character. Addresses are separated by '-' character (i.e. address1_amount1-address2_amount2) |
+| from | String | No | List of Base58 encoded sending addresses with their amounts. Amounts are separated by '_' character. Addresses are separated by '-' character (i.e. address1_amount1-address2_amount2). All addresses must belong to the same private key. If no from parameter is specified, it will be automatically generated, where the addresses with least IxiCash will be spent first. |
+| fee | Number | No | Transaction fee, specified in IxiCash per kB. If no fee parameter is specified, the default (which is also the minimum) 0.00005 IxiCash per kB will be used. |
+| autofee | Boolean | No | If specified, the system will automatically deduct the required fee from the first address given in `from`. This parameter is not required if you have included the appropriate fees somewhere in the `from` list, or are not specifying the `from` list at all. |
+
+### Output:
+- success: transaction details are returned as a JSON object and the error field is set to null. This transaction is not added to the network.
+- fail JSON encoded details with a non-null error and a null result:
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_ADDRESS_OR_KEY | Addresses specified in the `"from"` parameter does not belong to this node. | 
+| RPC_INVALID_PARAMS | Invalid `"from"` amounts, or invalid `"to"` addresses or amounts were specified. |
+| RPC_VERIFY_ERROR | The transaction does not pass verification - this usually means that no usable `"from"` addresses were present, or there was something wrong with the signing key. |
+| RPC_WALLET_INSUFFICIENT_FUNDS | Address or addresses specified have insufficient balance to be used for the transaction. |
+| RPC_TRANSACTION_ERROR | An error occured while adding the transaction, check the message and log file for details. |
+| RPC_INTERNAL_ERROR | An unexpected error occured within the node. Please see the node log for details. |
+
+### Example:
+GET http://localhost:8081/createtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq_10000-1PC5kubyLvTmsf16CugqHpBG8B8PK4YjcfSjjLMqbUi8YvkQ_5000&to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
+
+```
+{
+	"result": {
+		"id": "15-CoxywacZbqiK1sf84R6nuYyW32u5sDbTqD4VZgpeGChw",
+		"version": 2,
+		"blockHeight": "15",
+		"nonce": "47961",
+		"signature": "537b159c1..ce2d7c2",
+		"pubKey": "1FUryQwQL5bs83yxnf5ywkkBDZjV6XezBz5BmMX5ioCRsRVmj",
+		"timeStamp": "1547587273",
+		"type": "0",
+		"amount": "1000.00000000",
+		"applied": "0",
+		"checksum": "0765a87d5393ad8742de1f8a9ce39f2ae1f1a5a6e7bafc066e454c1856661326",
+		"from": {
+			"1":"10000.00000000",
+			"2":"5000.00000000"
+		},
+		"to": {
+			"153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix": "15000.00000000"
+		},
+		"fee": "0.00005000"
+	},
+	"error": null,
+	"id": null
+}
+```
+
+***
+
+## Calculate Transaction Fee
+This method takes the same parameters as `addtransaction`. It does not generate a transaction object, but rather calculates the size of the resulting Transaction object and therefore the total fee required to send it. The fee is returned as a number in `result`.
+ 
+### Method: `calculatetransactionfee`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| to | String | Yes | List of Base58 encoded recipient addresses with their amounts. Amounts are separated by '_' character. Addresses are separated by '-' character (i.e. address1_amount1-address2_amount2) |
+| from | String | No | List of Base58 encoded sending addresses with their amounts. Amounts are separated by '_' character. Addresses are separated by '-' character (i.e. address1_amount1-address2_amount2). All addresses must belong to the same private key. If no from parameter is specified, it will be automatically generated, where the addresses with least IxiCash will be spent first. |
+| fee | Number | No | Transaction fee, specified in IxiCash per kB. If no fee parameter is specified, the default (which is also the minimum) 0.00005 IxiCash per kB will be used. |
+
+### Output:
+- success: required total transaction fee is calculated and returned as a number in result.
+- fail JSON encoded details with a non-null error and a null result:
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_ADDRESS_OR_KEY | Addresses specified in the `"from"` parameter does not belong to this node. | 
+| RPC_INVALID_PARAMS | Invalid `"from"` amounts, or invalid `"to"` addresses or amounts were specified. |
+| RPC_VERIFY_ERROR | The transaction does not pass verification - this usually means that no usable `"from"` addresses were present, or there was something wrong with the signing key. |
+| RPC_WALLET_INSUFFICIENT_FUNDS | Address or addresses specified have insufficient balance to be used for the transaction. |
+| RPC_TRANSACTION_ERROR | An error occured while adding the transaction, check the message and log file for details. |
+| RPC_INTERNAL_ERROR | An unexpected error occured within the node. Please see the node log for details. |
+
+### Example:
+GET http://localhost:8081/calculatetransactionfee?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq_10000-1PC5kubyLvTmsf16CugqHpBG8B8PK4YjcfSjjLMqbUi8YvkQ_5000&to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
+
+```
+{
+	"result": 0.00005,
 	"error": null,
 	"id": null
 }
@@ -650,7 +758,7 @@ GET http://localhost:8081/txu
 			"version": 2,
 			"blockHeight": "125",
 			"nonce": "6178",
-			"signature": "0b8afc5d9e1e4f93c23e3938649ab056de1437975d4eb34c915fcf2913aea9f2b230680283f3b24fafeb9aa0776cfecd06e11de54280b260a4019096a2473a834941372f749edf578574f77ccb582e44324b43c89477920de2addd215bcb20f0f738504b393580a3864a4585b065a6ff45d86ed76679b617843a7f17fce784e6b528820a50bebf48812f63e565071af2204f502cf90af799f5e5150261c7f0ff40d00a695fdb2fca210bf018d5165b4978da6edd175d2b18017e2876f6891bd42db4b60af4a63b3316abbeaa077db401b73c524098fe23c71052ee4f8b37f6c6d90d5d66e5b4059a32840ab22bb325bde174d4583bcf1d120b196a7c39f695ef9f6cc054725aa4bc2a47048dde0980936f6efece902a09451b6450ce3f68d544ccec3a7c743b8f863877a60e1015887471fe0482cc4aeafc82e5b90697263a6237299469f0211d50421ada4f4f2ad6701ea24fecd0d9067ce7dde758019b3856c844565fcf269bfbbafe27032389ebb5669b010932d368c3eec87c81673918d8fab83175276ec61c0fb3e16d6f866f64405535e2ff5ef19a1b7073ab3dfaebe4dc0d14f2dbb169bd36627a5a85089b5bb07ef5d0089ed25b7ba58e2f28a8a613ec163c203e916d74cb8f14cbcd9aa428b86696bb9f1bb8ac0a22e1374a3ff17b0aee3c3e63fcce90691fbf0fde34eb9e9126b612ee730cb686f657434bbc55cc",
+			"signature": "0b8afc5d9e1..4eb9e9126b612ee730cb686f657434bbc55cc",
 			"pubKey": "1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq",
 			"timeStamp": "1548942726",
 			"type": "0",
@@ -848,9 +956,137 @@ GET http://localhost:8081/generatenewaddress
 
 ***
 
-## The following API calls are not yet finalized and will be updated as they are implemented.
-
 ## Add MultiSig Transaction
+Creates an initial transaction for a Multi-Signature wallet. The transaction is broadcast to the network, but not executed until the minimum number of required signatures are added.
+
+### Method: `addmultisigtransaction`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| to | String | Yes | A list of destination addresses and amounts for each in the same format as for `addtransaction` |
+| fee | Number | No | Desired transaction fee per KB, if you would like to increase it from the default value (lower values will be rejected. |
+| from | String | No | An address of the originating Multisig wallet which will be deducted. |
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_WALLET_ERROR | The specified wallet is not a multisig wallet. |
+| RPC_WALLET_INSUFFICIENT_FUNDS | The balance on the `from` wallet is too low for this transaction. |
+| RPC_WALLET_INSUFFICIENT_FUNDS | An unknown error occured while creating the transaction - please check the node's log file. |
+ 
+### Output:
+- success: the transaction is added to the Transaction Pool and broadcast to the network and the Transaction object is returned.
+- fail: JSON encoded details with a non-null error and a null result
+
+### Example:
+GET http://localhost:8081/addmultisigtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq&to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
+
+```
+{
+	"result": {
+		"id": "15-CoxywacZbqiK1sf84R6nuYyW32u5sDbTqD4VZgpeGChw",
+		"version": 2,
+		"blockHeight": "15",
+		"nonce": "47961",
+		"signature": "537b159c193..c2ce2d7c2",
+		"data": "7dc3adb039..997aa3a8452a6844cc4e6c6",
+		"pubKey": "1FUryQwQL5bs83yxnf5ywkkBDZjV6XezBz5BmMX5ioCRsRVmj",
+		"timeStamp": "1547587273",
+		"type": "4",
+		"amount": "15000.00000000",
+		"applied": "0",
+		"checksum": "0765a87d5393ad8742de1f8a9ce39f2ae1f1a5a6e7bafc066e454c1856661326",
+		"from": {
+			"0":"15000.00015000",
+		},
+		"to": {
+			"153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix": "15000.00000000"
+		},
+		"fee": "0.00015000"
+	},
+	"error": null,
+	"id": null
+}
+```
+
+***
+
+## Add MultiSig TX Signature
+Signs an already existing Multi-Signature wallet transaction, thereby permitting the change on the wallet or the withdrawal of funds.
+
+### Method: `addmultisigtxsignature`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| wallet | String | Yes | The signing wallet - this is the wallet, which is on the 'allowed signers' list for this particular transaction. |
+| origtx | String | Yes | The multisig transaction you are validating with additional signature. |
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_PARAMETER | One or more of the required parameters are missing or invalid. |
+| RPC_TRANSACTION_ERROR | The transaction specified by `origtx` does not exist. |
+| RPC_INTERNAL_ERROR | An unknown error occured while creating the transaction - please check the node's log file. |
+ 
+### Output:
+- success: the transaction is added to the Transaction Pool and broadcast to the network and the Transaction object is returned.
+- fail: JSON encoded details with a non-null error and a null result
+
+### Example:
+GET http://localhost:8081/addmultisigtransaction?wallet=19V9VYuGfqoGjRbGZgcF8XNrAeb5REF8gCZKhp7ZsNX3rG8VZ&origtx=15-CoxywacZbqiK1sf84R6nuYyW32u5sDbTqD4VZgpeGChw
+
+```
+{
+	"result": {
+		"id": "17-997aa3a8452a6844cc4e6c6YyW32u5sDbTqD4VZgpeGChw",
+		"version": 2,
+		"blockHeight": "17",
+		"nonce": "47968",
+		"signature": "9ce39fc193..c2ce2d7c2",
+		"data": "8452a684439..997aa3a8452a6844cc4e6c6",
+		"pubKey": "1FUryQwQL5bs83yxnf5ywkkBDZjV6XezBz5BmMX5ioCRsRVmj",
+		"timeStamp": "1547587891",
+		"type": "6",
+		"amount": "0",
+		"applied": "0",
+		"checksum": "bafc066e454c185666132de1f8a9ce39f2ae1f1a5a6e7bafc066e454c1856661326",
+		"from": {
+			"0":"15000.00015000",
+		},
+		"to": {
+			"153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix": "15000.00000000"
+		},
+		"fee": "0.00015000"
+	},
+	"error": null,
+	"id": null
+}
+```
+
+***
+
 ## Add MultiSig Key
+Adds the specified key to the 'allowed signers' list of the target multisig wallet. If the wallet is not a multisig wallet, this command will change it into one.
+
+### Method: `addmultisigkey`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| wallet | String | Yes | The wallet where the specified signer will be added as an allowed signer. |
+| signer | String | Yes | The signign address which will be permitted to use the target wallet. |
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_PARAMS | One or more of the required parameters are missing or invalid. |
+| RPC_INTERNAL_ERROR | An unknown error occured while creating the transaction - please check the node's log file. |
+ 
+### Output:
+- success: the transaction is added to the Transaction Pool and broadcast to the network and the Transaction object is returned.
+- fail: JSON encoded details with a non-null error and a null result
+
+### Example:
+
+***
 ## Delete MultiSig Key
 ## Change MultiSig
