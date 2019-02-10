@@ -20,7 +20,7 @@ Represents the fundamental structure of a DLT block, a basic object of the block
 | signatureFreezeChecksum | byte[] | Checksum for the fifth-previous block's signature fields. This 'locks' the signature field for the block `blockNum-5`. |
 | timestamp | long | Unix epoch value, representing the moment this block was generated. (One second precision.) |
 | difficulty | ulong | PoW Difficulty value, representing the hashing difficulty to calculate a `PoW Solution` for this block. (link wiki page on pow) |
-| powField | byte[] | PoW solution for this block. Note: this field is not transmitted over the network, because it can easily be obtained from the [Transaction Pool](#TransactionPool)
+| powField | byte[] | PoW solution for this block. Note: this field is not transmitted over the network, because it can easily be obtained from the [Transaction Pool](#Transaction-Pool)
 
 
 
@@ -35,7 +35,7 @@ Represents the DLT blocks in the node's memory. If the node is a `full history n
 | Field | Type | Description |
 | --- | --- | --- |
 | blocks | List<[Block](#Block)> | A sequential list of the Blocks in the current `redactedWindow`. |
-| blocksDictionary | Dictionary<ulong, [Block](#Blocks)> | Secondary lookup method for blocks in memory for faster access. |
+| blocksDictionary | Dictionary<ulong, [Block](#Block)> | Secondary lookup method for blocks in memory for faster access. |
 | Count | long | Number of blocks in memory. |
 
 
@@ -45,7 +45,7 @@ Represents the DLT blocks in the node's memory. If the node is a `full history n
 `DLT.Transaction`
 
 ## Description
-Represents all possible transaction types that the network currently supports. In order to transfer funds or make a change to a wallet, you use the `Transaction` class to create a transaction object and send add it to the Node's [Transaction Pool](#TransactionPool). The node will then send it to the rest of the network, provided it passes validation.
+Represents all possible transaction types that the network currently supports. In order to transfer funds or make a change to a wallet, you use the `Transaction` class to create a transaction object and send add it to the Node's [Transaction Pool](#Transaction-Pool). The node will then send it to the rest of the network, provided it passes validation.
 
 ## Enumerations
 ### Transaction Type
@@ -74,7 +74,7 @@ Type of change which is performed on a multisig wallet. Only valid for the Trans
 | --- | --- | --- |
 | version | int | Transaction version. |
 | id | string | Unique name/identifier for the transaction. |
-| type | int | [Transaction Type](#TransactionType) |
+| type | int | [Transaction Type](#Transaction-Type) |
 | amount | IxiNumber | Total amount of funds being transferred. For some wallet types this field is set to 0. |
 | fee | IxiNumber | Total transaction fee. The fee is dependant on the Transaction object length in bytes and has a prescribed minimum. It may be increased by the user to prioritize certain transactions. |
 | fromList | SortedDictionary<byte[], IxiNumber> | Addresses and amounts from which funds will be withdrawn. All addresses on the list must belong to the same wallet (same public + private key). |
@@ -85,7 +85,7 @@ Type of change which is performed on a multisig wallet. Only valid for the Trans
 | timeStamp | long | Unix epoch time stamp of the time when the transaction was generated. (One second precision.) |
 | checksum | byte[] | SHA512 checksum of all the data in the Transaction object to prevent tampering. |
 | signature | byte[] | Signature with the originating wallet's private key to confirm the Transaction's validity. |
-| pubkey | byte[] | Public key of the signing wallet. If the public key is already stored in the [Wallet State](#WalletState), this may be empty to reduce size. |
+| pubkey | byte[] | Public key of the signing wallet. If the public key is already stored in the [Wallet State](#Wallet-State), this may be empty to reduce size. |
 | applied | ulong | Indicates whether this Transaction has already been applied to the Wallet State. The number indicates in which blockNum the transaction has been applied. |
 
 # Transaction Pool
