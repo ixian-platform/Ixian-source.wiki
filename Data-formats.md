@@ -3,7 +3,7 @@
 # Notes
 ## Used conventions
 The vertical line symbol `|` indicates concatenation, either string or byte array.
-E.g.: "abcd"|"efgh" = "abcdefgh", and 
+E.g.: "abcd"|"efgh" = "abcdefgh", and
 { 0x01, 0x02, 0x03 } | { 0x04, 0x05, 0x06} = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06 }
 
 The function `sha512(data)` represents calculating a SHA-512 hash on the input `data`)
