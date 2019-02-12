@@ -979,7 +979,7 @@ Creates an initial transaction for a Multi-Signature wallet. The transaction is 
 - fail: JSON encoded details with a non-null error and a null result
 
 ### Example:
-GET http://localhost:8081/addmultisigtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq&to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
+GET http://localhost:8081/addmultisigtransaction?from=1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv&to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
 
 ```
 {
@@ -990,7 +990,7 @@ GET http://localhost:8081/addmultisigtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6
 		"nonce": "47961",
 		"signature": "537b159c193..c2ce2d7c2",
 		"data": "7dc3adb039..997aa3a8452a6844cc4e6c6",
-		"pubKey": "1FUryQwQL5bs83yxnf5ywkkBDZjV6XezBz5BmMX5ioCRsRVmj",
+		"pubKey": "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv",
 		"timeStamp": "1547587273",
 		"type": "4",
 		"amount": "15000.00000000",
@@ -1000,7 +1000,7 @@ GET http://localhost:8081/addmultisigtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6
 			"0":"15000.00015000",
 		},
 		"to": {
-			"153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix": "15000.00000000"
+			"1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv": "15000.00000000"
 		},
 		"fee": "0.00015000"
 	},
@@ -1012,13 +1012,14 @@ GET http://localhost:8081/addmultisigtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6
 ***
 
 ## Add MultiSig TX Signature
-Signs an already existing Multi-Signature wallet transaction, thereby permitting the change on the wallet or the withdrawal of funds.
+Signs an already existing Multi-Signature wallet transaction, thereby permitting the change on the wallet or the withdrawal of funds.  
+Note: If there are more allowed signers than the required signatures value, any combination of allowd signatures will work, as long as they reach the required minimum number of signatures.
 
 ### Method: `addmultisigtxsignature`
 ### Input parameters:
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| wallet | String | Yes | The signing wallet - this is the wallet, which is on the 'allowed signers' list for this particular transaction. |
+| wallet | String | Yes | The destination wallet - wallet, which will be changed by the transaction `origtx`. |
 | origtx | String | Yes | The multisig transaction you are validating with additional signature. |
 
 ### Errors:
@@ -1033,47 +1034,49 @@ Signs an already existing Multi-Signature wallet transaction, thereby permitting
 - fail: JSON encoded details with a non-null error and a null result
 
 ### Example:
-GET http://localhost:8081/addmultisigtransaction?wallet=19V9VYuGfqoGjRbGZgcF8XNrAeb5REF8gCZKhp7ZsNX3rG8VZ&origtx=15-CoxywacZbqiK1sf84R6nuYyW32u5sDbTqD4VZgpeGChw
+GET http://localhost:8081/addmultisigtransaction?wallet=1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv&origtx=15-CoxywacZbqiK1sf84R6nuYyW32u5sDbTqD4VZgpeGChw
 
 ```
 {
-	"result": {
-		"id": "17-997aa3a8452a6844cc4e6c6YyW32u5sDbTqD4VZgpeGChw",
-		"version": 2,
-		"blockHeight": "17",
-		"nonce": "47968",
-		"signature": "9ce39fc193..c2ce2d7c2",
-		"data": "8452a684439..997aa3a8452a6844cc4e6c6",
-		"pubKey": "1FUryQwQL5bs83yxnf5ywkkBDZjV6XezBz5BmMX5ioCRsRVmj",
-		"timeStamp": "1547587891",
-		"type": "6",
-		"amount": "0",
-		"applied": "0",
-		"checksum": "bafc066e454c185666132de1f8a9ce39f2ae1f1a5a6e7bafc066e454c1856661326",
-		"from": {
-			"0":"15000.00015000",
-		},
-		"to": {
-			"153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix": "15000.00000000"
-		},
-		"fee": "0.00015000"
-	},
-	"error": null,
-	"id": null
+    "result": {
+        "id": "50-kyfpUJEqKjJwcFv2MzdazCJcpwhqeYW3GwQM6W3tDE4DWDCL6gkwHHWKSiNy",
+        "version": 3,
+        "blockHeight": "50",
+        "nonce": "17678",
+        "signature": "8ce677e9488d89a32..5f5195399b343",
+        "pubKey": "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv",
+        "data": "4d734000000032..0010100000000",
+        "timestamp": "1549981848",
+        "type": "6",
+        "amount": "0.00000000",
+        "applied": "0",
+        "checksum": "082cfa49212251a10be37bcc23f78e18b1faef6e64c822c2288294675c8120a13814ebd2ec5326e00a777733",
+        "from": {
+            "1": "0.00010000"
+        },
+        "to": {
+            "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv": "0.00000000"
+        },
+        "fee": "0.00010000"
+    },
+    "error": null,
+    "id": null
 }
 ```
 
 ***
 
 ## Add MultiSig Key
-Adds the specified key to the 'allowed signers' list of the target multisig wallet. If the wallet is not a multisig wallet, this command will change it into one.
+Adds the specified address to the 'allowed signers' list of the target multisig wallet. If the wallet is not a multisig wallet, this command will change it into one.  
+Note: After this transaction is processed, the required signatures does not change. You must also issue a transaction `changemultisigs` to adjust the number of required signatures.  
+In the event where the wallet is newly converted into a multisig wallet, the required signers value will be 1, meaning that *either* of the addresses may use the wallet.
 
 ### Method: `addmultisigkey`
 ### Input parameters:
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | wallet | String | Yes | The wallet where the specified signer will be added as an allowed signer. |
-| signer | String | Yes | The signign address which will be permitted to use the target wallet. |
+| signer | String | Yes | The signing address which will be permitted to use the target wallet. |
 
 ### Errors:
 | Error | Description |
@@ -1086,7 +1089,137 @@ Adds the specified key to the 'allowed signers' list of the target multisig wall
 - fail: JSON encoded details with a non-null error and a null result
 
 ### Example:
+```
+{
+    "result": {
+        "id": "16-4aLyz5LksuySmtqHvs5YfE36uym8pqK9gh7E2bUtiqiiwjFNmvapaS55CyJ7",
+        "version": 3,
+        "blockHeight": "16",
+        "nonce": "22160",
+        "signature": "4bd9a2560d6be7..6350c4662b1edb43",
+        "pubKey": "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv",
+        "data": "4d73012400..d9ee46c99b5b06baad",
+        "timestamp": "1549980713",
+        "type": "5",
+        "amount": "0.00000000",
+        "applied": "0",
+        "checksum": "ff0717335924a41fb2eed9decd4786d6c8d9596e98afb3897185bdb44701806555da8ca9b3724758b2edcfdd",
+        "from": {
+            "1": "0.00010000"
+        },
+        "to": {
+            "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv": "0.00000000"
+        },
+        "fee": "0.00010000"
+    },
+    "error": null,
+    "id": null
+}
+```
 
 ***
+
 ## Delete MultiSig Key
-## Change MultiSig
+Deletes the specified address from the 'allowed signers' list of the target multisig wallet. If all other signers, except the original wallet owner, are removed, the wallet will be converted into a normal wallet.  
+Note: You cannot use this to remove the original owner of the wallet. You cannot remove a signer if doing so will leave the wallet unusuable (if the change would bring the number of allowed signers below the required signatures).
+
+### Method: `delmultisigkey`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| wallet | String | Yes | The wallet where the specified signer will be removed from allowed signers. |
+| signer | String | Yes | The signing address which will be removed from the target wallet. |
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_PARAMS | One or more of the required parameters are missing or invalid. |
+| RPC_INTERNAL_ERROR | An unknown error occured while creating the transaction - please check the node's log file. |
+ 
+### Output:
+- success: the transaction is added to the Transaction Pool and broadcast to the network and the Transaction object is returned.
+- fail: JSON encoded details with a non-null error and a null result
+
+### Example:
+```
+{
+    "result": {
+        "id": "25-27QZ5kmBCWp8e7ufkbJrxX2HqaFCQakHk7SsDvfea4HeBXMqV28yCw6HXXihb",
+        "version": 3,
+        "blockHeight": "25",
+        "nonce": "84286",
+        "signature": "6789fc53819b..5783981f06947c7b21",
+        "pubKey": "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv",
+        "data": "4d730224..dc101d9ee46c99b5b06baad",
+        "timestamp": "1549981011",
+        "type": "5",
+        "amount": "0.00000000",
+        "applied": "0",
+        "checksum": "7fe9182d6de44916ab9d074c46c214adfcdf1fe2e80f3a42e2074f04be8f0a38e66caeacab69e0fc8e1d48f1",
+        "from": {
+            "1": "0.00010000"
+        },
+        "to": {
+            "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv": "0.00000000"
+        },
+        "fee": "0.00010000"
+    },
+    "error": null,
+    "id": null
+}
+```
+
+***
+
+
+## Change MultiSig Required Signatures
+Changes the required number of signatures on a multisig wallet. The required number of signatures is the minimum number of additional signatures for any transaction performed on a multisig wallet before the transaction is executed.  
+Note: The required number of signatures cannot be increased to such a value that would make the wallet unusuable. (More required signatures than allowed signers.  
+Note: Any combination of allowed signatures will enable the transaction, as long as the number of required signatures is reached.
+
+### Method: `changemultisigs`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| wallet | String | Yes | The multisig wallet which will have its required signatures alterred. |
+| sigs | String | Yes | New number of signatures. |
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_PARAMS | One or more of the required parameters are missing or invalid. |
+| RPC_INVALID_PARAMETER | The `sigs` parameter was not a number or was out of range. |
+| RPC_INTERNAL_ERROR | An unknown error occured while creating the transaction - please check the node's log file. |
+ 
+### Output:
+- success: the transaction is added to the Transaction Pool and broadcast to the network and the Transaction object is returned.
+- fail: JSON encoded details with a non-null error and a null result
+
+### Example:
+```
+{
+    "result": {
+        "id": "22-kqKnZqEUnXuHwKVU1hNU1sFtbeY49ymr9S6BPHr3n9CVbN6jadWaJ9MXhw12",
+        "version": 3,
+        "blockHeight": "22",
+        "nonce": "55626",
+        "signature": "63f03ab39d93267..2559fad1763510c9851",
+        "pubKey": "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv",
+        "data": "4d730302..9ee46c99b5b06baad",
+        "timestamp": "1549980883",
+        "type": "5",
+        "amount": "0.00000000",
+        "applied": "0",
+        "checksum": "f22dda59a601ff28451136c0f8f84bfa9eef59d4b56c3218c635ddd11badc7c963c5f55041de9b7b347630b9",
+        "from": {
+            "1": "0.00010000"
+        },
+        "to": {
+            "1CQy94c7iNv1QGv9P4UQmgLEPMNzrkq89gdVWiq87CundLWKv": "0.00000000"
+        },
+        "fee": "0.00010000"
+    },
+    "error": null,
+    "id": null
+}
+```
