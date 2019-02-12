@@ -53,7 +53,7 @@ For subsequent addresses:
 raw_address = 44 bytes, `truncate(sha512sq(primay_address|nonce), 44)`  
 
 ### Description
-The wallet's public key is used to generate a 44-byte truncated sha512 hash, which is designated the `primary address`. This address is implied to have a `nonce` value of 0.  
+The wallet's public key is used to generate a 44-byte truncated sha512sq hash, which is designated the `primary address`. This address is implied to have a `nonce` value of 0.  
 When a subsequent address is required for the same public key, the `nonce` value is incremented and a new address is generated from the `primary address` and the new `nonce` value. Implementations might decide to use random `nonce` values, rather than sequential, but make sure that `nonce` values do not repeat - same `nonce` value will produce the same address.
 
 This enables Ixian to rapidly generate as many new addresses as required with a low computational impact. Verification of the new addresses requires the original public key, but since that may be cached, transactions need only include the `primary address` and the `nonce` value, reducing network requirements.
