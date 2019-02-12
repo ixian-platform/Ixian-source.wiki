@@ -28,10 +28,10 @@ raw_address = 32 bytes, `truncate(sha512qu(pubkey) , 32)`
 checksum = 3 bytes, `truncate(sha512sq(version|raw_address), 3)`  
 
 For the primary address (the first address generated from a specific public key):  
-raw_address = 32 bytes, `truncate(sha512qu(public_key), 44)`  
+raw_address = 32 bytes, `truncate(sha512qu(public_key), 32)`  
   
 For subsequent addresses:  
-raw_address = 32 bytes, `truncate(sha512qu(primay_address|nonce), 44)`  
+raw_address = 32 bytes, `truncate(sha512qu(primay_address|nonce), 32)`
 
 ### Description
 A v0 address always start with the byte 0. The address itself is represented by a truncated sha512qu hash of the wallet's public key (pubkey length may vary). The hash is truncated to 32 bytes. Finally, another sha512sq hash is calculated from the 33-byte array (version|address) and truncated to 3 bytes, which are appended to the address, thus yielding 36 total bytes for a complete address.
