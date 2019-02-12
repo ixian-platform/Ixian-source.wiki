@@ -6,8 +6,11 @@ The vertical line symbol `|` indicates concatenation, either string or byte arra
 E.g.: "abcd"|"efgh" = "abcdefgh", and  
 { 0x01, 0x02, 0x03 } | { 0x04, 0x05, 0x06} = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06 }  
 
-The function `sha512(data)` represents calculating a SHA-512 hash on the input `data`)  
-The function `trucate(value, n)` returns the first `n` elements of `value`. If the `value` is an ASCII string, it returns the first `n` ASCII characters. If `value` is a byte array, it returns the first `n` bytes.
+## Relevant functions
+**sha512(data)** represents calculating a SHA-512 hash on the input `data`
+**sha512sq(data)** represents calculating a SHA-512 hash twice on the input `data` - equivalent to sha512(sha512(data))
+**sha512qu(data)** represents calculating a SHA-512 hash four times on the input `data` - equivalent to sha512(sha512(sha512(sha512(data))))
+**truncate(value, n)** returns the first `n` elements of `value`. If the `value` is an ASCII string, it returns the first `n` ASCII characters. If `value` is a byte array, it returns the first `n` bytes.
 
 
 
@@ -21,8 +24,8 @@ Length = 36 bytes
 Format = version | raw_address | checksum  
   
 version = 1 byte, always 0x0 for addresses v0  
-raw_address = 32 bytes, `truncate(sha512(pubkey) , 32)`  
-checksum = 3 bytes, `truncate(sha512(version|raw_address), 3)`  
+raw_address = 32 bytes, `truncate(sha512qu(pubkey) , 32)`  
+checksum = 3 bytes, `truncate(sha512sq(version|raw_address), 3)`  
 
 ### Description
 A v0 address always start with the byte 0. The address itself is represented by a truncated sha512 hash of the wallet's public key (pubkey length may vary). The hash is truncated to 32 bytes. Finally, another sha512 hash is calculated from the 33-byte array (version|address) and truncated to 3 bytes, which are appended to the address, thus yielding 36 total bytes for a complete address.
@@ -34,8 +37,8 @@ Length = 48 bytes
 Format = version | raw_address | checksum  
   
 version = 1 byte, always 0x1 for addresses v1  
-raw_address = 44 bytes, `truncate(sha512(pubkey_or_address), 44)`  
-checksum = 3 bytes, `truncate(sha512(version|raw_address), 3)`  
+raw_address = 44 bytes, `truncate(sha512sq(pubkey_or_address), 44)`  
+checksum = 3 bytes, `truncate(sha512sq(version|raw_address), 3)`  
 
 For the primary address (the first address generated from a specific public key):  
 pubkey_or_address = 44 bytes, `truncate(sha512(public_key), 44)`  
