@@ -27,8 +27,14 @@ version = 1 byte, always 0x0 for addresses v0
 raw_address = 32 bytes, `truncate(sha512qu(pubkey) , 32)`  
 checksum = 3 bytes, `truncate(sha512sq(version|raw_address), 3)`  
 
+For the primary address (the first address generated from a specific public key):  
+pubkey_or_address = 44 bytes, `truncate(sha512qu(public_key), 44)`  
+  
+For subsequent addresses:  
+pubkey_or_address = 44 bytes, `truncate(sha512qu(primay_address|nonce), 44)`  
+
 ### Description
-A v0 address always start with the byte 0. The address itself is represented by a truncated sha512 hash of the wallet's public key (pubkey length may vary). The hash is truncated to 32 bytes. Finally, another sha512 hash is calculated from the 33-byte array (version|address) and truncated to 3 bytes, which are appended to the address, thus yielding 36 total bytes for a complete address.
+A v0 address always start with the byte 0. The address itself is represented by a truncated sha512qu hash of the wallet's public key (pubkey length may vary). The hash is truncated to 32 bytes. Finally, another sha512sq hash is calculated from the 33-byte array (version|address) and truncated to 3 bytes, which are appended to the address, thus yielding 36 total bytes for a complete address.
 
 
 ## v1 Addresses:
@@ -41,10 +47,10 @@ raw_address = 44 bytes, `truncate(sha512sq(pubkey_or_address), 44)`
 checksum = 3 bytes, `truncate(sha512sq(version|raw_address), 3)`  
 
 For the primary address (the first address generated from a specific public key):  
-pubkey_or_address = 44 bytes, `truncate(sha512(public_key), 44)`  
+pubkey_or_address = 44 bytes, `truncate(sha512sq(public_key), 44)`  
   
 For subsequent addresses:  
-pubkey_or_address = 44 bytes, `truncate(sha512(primay_address|nonce), 44)`  
+pubkey_or_address = 44 bytes, `truncate(sha512sq(primay_address|nonce), 44)`  
 
 ### Description
 The wallet's public key is used to generate a 44-byte truncated sha512 hash, which is designated the `primary address`. This address is implied to have a `nonce` value of 0.  
@@ -66,7 +72,7 @@ Format = raw_pubkey (see v1 raw_pubkey)
 ### Description
 The v0 public key does not have any headers and is always 523 bytes long (4096-bit keys)
 
-## v1 Public key
+## v1 Public key (and v0 Public key with header)
 ### Specification
 Length = variable  
 Format = address_version | pubkey_version | raw_pubkey  
