@@ -287,3 +287,40 @@ See also: [Address Format](#address-format)
 ## Relevant C# objects:
 `DLT.WalletType`
 `DLT.Wallet`
+
+### Description
+The `Wallet` object contains primarily the amount of funds for a specific Ixian DLT wallet. This structure is held and synchronized by the DLT Master nodes and checked using the field `walletStateChecksum` in the `Block` object.
+
+### Wallet Types
+Wallet types currently include:
+
+| Value | Type name | Description |
+| --- | --- | --- |
+| 0 | Normal | Normal wallet |
+| 1 | Multisig | Wallet, which requires multiple signatures in order to withdraw funds. |
+
+### Wallet internal representation
+| Field | Type | Description |
+| --- | --- | --- |
+| id | byte[] | Unique wallet address. The address is generated from the user's public key and the 'wallet nonce'. |
+| balance | IxiNumber | Amount of funds in the wallet. |
+| type | [WalletType](#wallet-types)  | Type of the wallet. |
+| requiredSigs | byte | Only for `type == Multisig` - the number of required signatures before a transaction to spend funds from this wallet is valid. |
+| allowedSigners | byte[][] | Addresses of other wallets who are allowed as signers on this wallet. Only for `type == Multisig`. |
+| data | byte[] | Additional wallet data. Mainly planned to be used with S2. |
+| publicKey | byte[] | Public key which is used to sign transactions for this wallet. This field may be empty, if the public key for a particular address is not yet known. |
+
+### Specification
+```
+Length = varies, depending on contents
+Format = id_len | id
+         | balance
+         | data_len | data
+         | type
+         | required_sigs
+         | num_allowed_signers | allowed_signer[]
+         | pubkey_len | pubkey
+
+allowed_signer = address_len | address
+```
+Note: balance is encoded as a string with the decimal representation of IxiNumber.
