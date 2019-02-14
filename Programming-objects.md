@@ -63,6 +63,7 @@ Represents the transaction type:
 
 ### MultisigWalletChangeType
 Type of change which is performed on a multisig wallet. Only valid for the Transaction type `ChangeMultisigWallet`.
+
 | Enum | Code | Description |
 | --- | --- | --- |
 | AddSigner | 1 | Enables adding allowed signers for a multisig wallet. Note: This may also be used on a regular wallet, which is then converted to a multisig wallet. |
@@ -72,24 +73,98 @@ Type of change which is performed on a multisig wallet. Only valid for the Trans
 ## Fields
 | Field | Type | Description |
 | --- | --- | --- |
-| version | int | Transaction version. |
-| id | string | Unique name/identifier for the transaction. |
-| type | int | [Transaction Type](#Transaction-Type) |
-| amount | IxiNumber | Total amount of funds being transferred. For some wallet types this field is set to 0. |
-| fee | IxiNumber | Total transaction fee. The fee is dependant on the Transaction object length in bytes and has a prescribed minimum. It may be increased by the user to prioritize certain transactions. |
-| fromList | SortedDictionary<byte[], IxiNumber> | Addresses and amounts from which funds will be withdrawn. All addresses on the list must belong to the same wallet (same public + private key). |
-| toList | SortedDictionary<byte[], IxiNumber> | Addresses and amounts where the funds will be deposited. |
-| data | byte[] | Additional data. This field is used internally for some transaction types, but may also be set by the user in normal transactions. |
-| blockHeight | ulong | Block number during which the transaction has been generated. This protects against replaying attacks. |
-| nonce | int | A unique value per Node to guard against replaying attacks.|
-| timeStamp | long | Unix epoch time stamp of the time when the transaction was generated. (One second precision.) |
-| checksum | byte[] | SHA512 checksum of all the data in the Transaction object to prevent tampering. |
-| signature | byte[] | Signature with the originating wallet's private key to confirm the Transaction's validity. |
-| pubkey | byte[] | Public key of the signing wallet. If the public key is already stored in the [Wallet State](#Wallet-State), this may be empty to reduce size. |
-| applied | ulong | Indicates whether this Transaction has already been applied to the Wallet State. The number indicates in which blockNum the transaction has been applied. |
+| version | int | Version of the transaction. Higher versions enable new features and support new address and key formats. It is recommended to always generate the highest possible version of transactions. |
+| id | string | Unique transaction identifier. |
+| type | int | Transaction type. See [Transaction Types](#transaction-types) |
+| amount | IxiNumber | Total amount of funds being trasferred or deposited. |
+| fee | IxiNumber | Total fee that must be paid in order that this transaction is processed. Fee has a specified minimum, depending on the transaction object length in bytes, but it may be increased by clients to priorizite transactions. |
+| fromList | SortedDictionary<byte[], IxiNumber> | A list of originating wallets, where the amount and fee will be deducted. Please note that the sum of all `Value` fields in the dictionary must be equal to `amount + fee`. |
+| toList | SortedDictionary<byte[], IxiNumber | A list of destination wallets, where the funds will be deposited. Please note that the sum of all `Value` fields in the dictionary must be equal to `amount`. |
+| data | byte[] | Additional data associated with the transaction. Used for `MultisigTX` and variants. May be set by the user for normal transactions. |
+| blockHeight | ulong | The highest currently accepted block when the transaction was generated. This helps protect against replay attacks. |
+| nonce | int | Unique value tied to a particular DLT node which created the transaction. This helps protect against replay attacks. |
+| timeStamp | long | Time when the transaction was generated, represented as the unix epoch value. |
+| checksum | byte[] | Checksum of all transaction data to ensure integrity during network transfer. |
+| signature | byte[] | Signature from the owner of the wallets in `fromList`. |
+| pubKey | byte[] | Public key for the signature. If the public key is already in the Presence List (the wallets in `fromList` have already been a part of transactions), this field can be omitted. |
+| applied | ulong | Block number in which this transaction has been applied. This field is not transmitted over the network. |
+| fromLocalStorage | bool | Flag indicating if the transaction was loaded from a local file (i.e.: When the node was restarted). This field is not transmitted over the network. |
 
 # Transaction Pool
+
 # Wallet
+## C# Object
+`DLT.Wallet`
+
+## Description
+The `Wallet` object contains primarily the amount of funds for a specific Ixian DLT wallet. This structure is held and synchronized by the DLT Master nodes and checked using the field `walletStateChecksum` in the `Block` object.  
+
+## Enumerations
+### Wallet Types
+Wallet types currently include:
+
+| Value | Type name | Description |
+| --- | --- | --- |
+| 0 | Normal | Normal wallet |
+| 1 | Multisig | Wallet, which requires multiple signatures in order to withdraw funds. |
+
+## Fields
+| Field | Type | Description |
+| --- | --- | --- |
+| id | byte[] | Unique wallet address. The address is generated from the user's public key and the 'wallet nonce'. |
+| balance | IxiNumber | Amount of funds in the wallet. |
+| type | [WalletType](#wallet-types)  | Type of the wallet. |
+| requiredSigs | byte | Only for `type == Multisig` - the number of required signatures before a transaction to spend funds from this wallet is valid. |
+| allowedSigners | byte[][] | Addresses of other wallets who are allowed as signers on this wallet. Only for `type == Multisig`. |
+| data | byte[] | Additional wallet data. Mainly planned to be used with S2. |
+| publicKey | byte[] | Public key which is used to sign transactions for this wallet. This field may be empty, if the public key for a particular address is not yet known. |
+
 # Wallet State
 # Address
+
+# Presence
+## C# Object
+`DLT.Presence`
+
+## Description
+A single presence object contains information about a live node or client on the DLT/S2 network. The structure contains all the required data to locate the node or client.
+
+## Fields
+| Field | Type | Description |
+| --- | --- | --- |
+| version | int | Presence entry vesion. Currenty fixed at 0x0. |
+| wallet | byte[] | Node or Client's wallet address. |
+| pubkey | byte[] | The public key associated with the presence. This field may be null if the public key has not been encountered yet in a transaction. |
+| metadata | byte[] | Additional information about the node or client. Mainly indended for use with S2 clients. |
+| addresses | List<[PresenceAddress](#presenceaddress)> | List of contact points where this node or client may be reached. |
+| owner | string | The authoritative master or relay node which may make changes to this presence address. |
+
+# Presence Address
+## C# Object
+`DLT.PresenceAddress`
+
+## Description
+Presence address contains enough information to allow contacting the owner of the presence (DLT node, S2 node or a client). It includes information on which relay node this specific address is registered.
+
+## Fields
+| Field | Type | Description |
+| --- | --- | --- |
+| version | int | Presence address vesion. Currenty fixed at 0x0. |
+| device | string | ID of the device - for use when a single wallet is used by multiple devices belonging to the same user. |
+| address | string | The address where this device is reachable - usually "IP:port". |
+| type | char | Type of the node represented by this presence. See the table 'Presence Types' below. |
+| nodeVersion | string | Version of the software running on this device. |
+| lastSeenTime | long | Timestamp of the moment when this device was last seen, represented by the unix epoch. |
+| signature | byte[] | Signature by the owner node to prevent tampering with the presence list. |
+
+## Type Code
+| Type code | Description |
+| --- | --- |
+| M | Master node - processess DLT transactions and participates in the Ixian Consensus algorithm. |
+| R | Relay node - Transmits and receives messages for the S2 network. |
+| D | Client (direct connection) - Client device which is able to be directly contactet - (public IP and no NAT/Firewall). |
+| C | Client (via relay) - Client, which must be contacted via its relay node. |
+
+Note: For the address type 'C', the `address` field will contain the relay node's address.
+
 # Presence List
