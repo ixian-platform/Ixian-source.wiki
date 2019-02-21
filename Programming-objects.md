@@ -91,6 +91,27 @@ Type of change which is performed on a multisig wallet. Only valid for the Trans
 | fromLocalStorage | bool | Flag indicating if the transaction was loaded from a local file (i.e.: When the node was restarted). This field is not transmitted over the network. |
 
 # Transaction Pool
+## C# Object
+`DLT.TransactionPool`
+
+## Description
+Contains all [Transactions](#transaction) which are referenced in the current window of the redacted blockchain.
+
+## Fields
+| Field | Type | Description |
+| --- | --- | --- |
+| transactions | Dictionary<string, [Transaction](#transaction)> | A dictionary of all transactions, accessed through their transaction id (txid). |
+| pendingTransactions | List<object[]> | A list containing some data for the transactions, which are pending to be included in the blockchain. See [Pending Transactions](#pending-transactions). |
+
+## Pending Transactions
+Before the transactions are added to the next block, they are put into the 'pending transactions queue'. This queue holds 4-object arrays, which represent data as follows:
+
+| Position | Type | Description |
+| --- | --- | --- |
+| 0 | Transaction | The `Transaction` object which is waiting to be applied in a future block. |
+| 1 | long | Timestamp, as returned by `Clock.getTimestamp()`, represending an unix epoch number for when the transaction was added to the pending queue. |
+| 2 | int | Number of times this transaction has been verified. |
+| 3 | bool | Flag, which indicates that the transaction has been pending for a long time and has been re-broadcast to neighboring nodes. |
 
 # Wallet
 ## C# Object
@@ -120,7 +141,38 @@ Wallet types currently include:
 | publicKey | byte[] | Public key which is used to sign transactions for this wallet. This field may be empty, if the public key for a particular address is not yet known. |
 
 # Wallet State
+## C# Object
+`DLT.WalletState`
+
+## Description
+This object is responsible for maintaining the Ixian 'Wallet State' - the list of all known wallets in the Ixian DLT. The WalletState includes methods to calculate its own checksum, which then becomes bart of each [Block](#block).  
+In this method, each accepted `Block` confirms a particular state of all wallets. This includes their balances, configuration (see `MultiSig Wallets`) and any additional user-data which is attached.  
+  
+In addition to holding the current state of all wallets, the `WalletState` object can also 'snapshot' the state and later return to the saved snapshot. This allows the node to run efficient "What if" scenarios when testing validity of blocks or individual transactions.
+
+## Fields
+| Field | Type | Description |
+| --- | --- | --- |
+| stateLock | Object | Used for internal multithreaded synchronization. |
+| version | int | Version of the `WalletState`, used primarily to determine the maximum version of `Address` it can contain. |
+| walletState | Dictionary<byte[], [Wallet](#wallet)> | A dictionary of all currently-known wallets. They are accessed through their addresses, which are internally represented as byte arrays. |
+| cachedChecksum | byte[] | After each complete checksum is calculated, it is stored in this field. If any wallet is changed in any way, this field is reset to null. This enables faster checksum lookups when the contents of the `WalletState` havent' changed between calls. |
+| wsDelta | Dictionary<byte[], [Wallet](#wallet) | Internal structure which enables the 'snapshot' functionality. |
+| cachedDeltaChecksum | byte[] | Similar as `cachedChecksum`, but is instead used whenever a WalletState snapshot exists. |
+| cachedTotalSupply | IxiNumber | Used to acche the total amount of IXI in circulation, to speed up lookup for subsequent calls if the WS content have not changed. |
+
 # Address
+## C# Object
+`DLT.Address`
+
+## Description
+The `Address` object is primarily used to convert different input address types into an address byte array, which is used elsewhere in the Node. It can properly handle all versions of address data passed to it.
+
+## Fields
+| Field | Type | Description |
+| --- | --- | --- |
+| version | int | The version of the address, which was recognized from the input data. |
+| address | byte[] | The internal representation of an address, which can be used to look up a specific Wallet. |
 
 # Presence
 ## C# Object
@@ -168,3 +220,18 @@ Presence address contains enough information to allow contacting the owner of th
 Note: For the address type 'C', the `address` field will contain the relay node's address.
 
 # Presence List
+## C# Object
+`DLT.PresenceList`
+
+## Description
+The Presence List object holds all [Presences](#presence) currently known to the DLT node.
+
+## Fields
+| Field | Type | Description |
+| --- | --- | --- |
+| presences | List<[Presence](#presence)> | A list of all known presences. |
+| curNodePresenceAddress | [PresenceAddress](#presence-address) | The `PresenceAddress` which represents the node. |
+| curNodePresence | [Presence](#presence) | The `Presence` which represents the node. |
+| presenceCount | Dictionary<char, long> | Number of nodes for each node type. See [Presence Address](#presence-address) for type codes. |
+| keepAliveThread | Thread | The thread process which occasionally checks all presences on the list to ensure they are still reachable. |
+| autoKeepAlive | bool | Flag indicating whether the `PresenceList` object should automatically 'ping' each presence occasionally to determine if they have gone offline. If this field is set to `false`, the `keepAliveThread` will stop running. |
