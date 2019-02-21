@@ -233,5 +233,5 @@ The Presence List object holds all [Presences](#presence) currently known to the
 | curNodePresenceAddress | [PresenceAddress](#presence-address) | The `PresenceAddress` which represents the node. |
 | curNodePresence | [Presence](#presence) | The `Presence` which represents the node. |
 | presenceCount | Dictionary<char, long> | Number of nodes for each node type. See [Presence Address](#presence-address) for type codes. |
-| keepAliveThread | Thread | The thread process which occasionally checks all presences on the list to ensure they are still reachable. |
-| autoKeepAlive | bool | Flag indicating whether the `PresenceList` object should automatically 'ping' each presence occasionally to determine if they have gone offline. If this field is set to `false`, the `keepAliveThread` will stop running. |
+| keepAliveThread | Thread | The thread process which occasionally send keep alive messages to their neighbors to ensure they are still reachable. |
+| autoKeepAlive | bool | Flag indicating whether the `PresenceList` object should automatically send keep alive messages to refresh its own Presence List entry in the neighbor nodes. If this field is set to `false`, the `keepAliveThread` will stop running. |
