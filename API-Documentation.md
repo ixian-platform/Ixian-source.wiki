@@ -52,7 +52,7 @@ Generates a new IXI transaction to transfer funds between wallets. Multiple 'fro
 
 Note: If you do not specify `from`, the required funds and fee will be deducted from the node's addresses (the order is unspecified). Multiple addresses may be used if the first one chosen does not have sufficient funds.
 Alternatively, if you do specify `from`, your total amount must include the required transaction fee. The transaction fee may be calculated in multiple ways:
- - Call the API `createtransaction`, which will generate a transaction object but not send it to the network. In this way you can measure the object's size and calculate an appropriate fee. This API takes the same parameters as `addtransaction`.
+ - Call the API `createrawtransaction`, which will generate a transaction object but not send it to the network. In this way you can measure the object's size and calculate an appropriate fee. This API takes the same parameters as `addtransaction`.
  - Call the API `calculatetransactionfee`, which will return the required fee amount for the given transaction. This API takes the same parameters as `addtransaction`.
  - Use the `autofee` parameter, which will deduct the required transaction fee from the first specified `from` address. The address must have sufficient funds to cover both the amount and fee. You can change the order of `from` addresses to ensure this.
  
@@ -112,13 +112,15 @@ GET http://localhost:8081/addtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53Drjc
 
 ***
 
-## Create Transaction
+## Create Raw Transaction
 Generates a new IXI transaction, but doesn't add it to the Transaction Pool. This enables manual TX fee calculations and features such as offline transactions.
 
 Note: If you do not specify `from`, the required funds and fee will be deducted from the node's addresses (the order is unspecified). Multiple addresses may be used if the first one chosen does not have sufficient funds.
-If you do specify `from`, it will not include any transaction fees. It is up to the caller of this API to examine the returned Transaction object and add the fee in the `from` list. This allows greater flexibility than `autofee` or not specifying the `from` list.
+If you do specify `from`, it will not include any transaction fees. It is up to the caller of this API to examine the returned Transaction object and add the fee in the `from` list. This allows greater flexibility than `autofee` or not specifying the `from` list.  
+Note: The transaction is returned in a raw (binary) form, encoded as a hexadecimal string. In order to convert it into a JSON object, use the API call [Decode Raw Transaction](#decode-raw-transaction).  
+Note: The returned transaction is not signed.
  
-### Method: `createtransaction`
+### Method: `createrawtransaction`
 ### Input parameters:
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -128,7 +130,7 @@ If you do specify `from`, it will not include any transaction fees. It is up to 
 | autofee | Boolean | No | If specified, the system will automatically deduct the required fee from the first address given in `from`. This parameter is not required if you have included the appropriate fees somewhere in the `from` list, or are not specifying the `from` list at all. |
 
 ### Output:
-- success: transaction details are returned as a JSON object and the error field is set to null. This transaction is not added to the network.
+- success: transaction is returned as a hexadecimal string and the error field is set to null. This transaction is not added to the network.
 - fail JSON encoded details with a non-null error and a null result:
 
 ### Errors:
@@ -142,33 +144,155 @@ If you do specify `from`, it will not include any transaction fees. It is up to 
 | RPC_INTERNAL_ERROR | An unexpected error occured within the node. Please see the node log for details. |
 
 ### Example:
-GET http://localhost:8081/createtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq_10000-1PC5kubyLvTmsf16CugqHpBG8B8PK4YjcfSjjLMqbUi8YvkQ_5000&to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
+GET http://localhost:8081/createrawtransaction?from=1JKZFqQs4yiH6Dq4bfom7xcpL6zG53DrjcY6HD9QJ6cRWmXdq_10000-1PC5kubyLvTmsf16CugqHpBG8B8PK4YjcfSjjLMqbUi8YvkQ_5000&to=153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix_15000
 
 ```
 {
-	"result": {
-		"id": "15-CoxywacZbqiK1sf84R6nuYyW32u5sDbTqD4VZgpeGChw",
-		"version": 2,
-		"blockHeight": "15",
-		"nonce": "47961",
-		"signature": "537b159c1..ce2d7c2",
-		"pubKey": "1FUryQwQL5bs83yxnf5ywkkBDZjV6XezBz5BmMX5ioCRsRVmj",
-		"timeStamp": "1547587273",
-		"type": "0",
-		"amount": "1000.00000000",
-		"applied": "0",
-		"checksum": "0765a87d5393ad8742de1f8a9ce39f2ae1f1a5a6e7bafc066e454c1856661326",
-		"from": {
-			"1":"10000.00000000",
-			"2":"5000.00000000"
-		},
-		"to": {
-			"153xXfVi1sznPcRqJur8tutgrZecNVYGSzetp47bQvRfNuDix": "15000.00000000"
-		},
-		"fee": "0.00005000"
-	},
+	"result": "0300000...0ad2a25212b003ef0259697760e0",
 	"error": null,
 	"id": null
+}
+```
+
+***
+
+## Decode Raw Transaction
+This is a convenience function which converts a hex-encoded transaction from its raw format into a JSON object, so that it may be parsed or analyzed.  
+
+Note: This method accepts both a signed or an unsigned raw transaction and will return the appropriate fields in the JSON object.
+
+### Method: `decoderawtransaction`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| transaction | string | Yes | The encoded transaction, as returned by [Create Raw Transaction](#create-raw-transaction) |
+
+
+### Output:
+- success: transaction details are returned as a JSON object and the error field is set to null. This transaction is not added to the network.
+- fail JSON encoded details with a non-null error and a null result:
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_PARAMETER | The `transaction` parameter is missing or does not represent a valid transaction object. |
+
+### Example:
+GET http://localhost:8081/decoderawtransaction?transaction=0300000...0ad2a25212b003ef0259697760e0
+
+```
+{
+  "result": {
+    "id": "13-jbFyKmVfFtV86rjMnbxrmYuUzn3D7T3s6hZU1HfzbjPMT2A4jHhkR56CLsER",
+    "version": 3,
+    "blockHeight": "13",
+    "nonce": "7535",
+    "pubKey": "3zzdr4iT48AbaVudpGjZQi22fGiz4XupTfweGiiFjGNVVqfx6h4M2CF9H6bKjqTjj",
+    "timestamp": "1551519157",
+    "type": "0",
+    "amount": "10000.00000000",
+    "applied": "0",
+    "checksum": "2d8368037d16aba9b650f3fd5a61a937505a1b43a6989d7ba500e72d7f60d0a2988fc5c5afe997015b8529ec",
+    "from": {
+      "1": "10000.00005000"
+    },
+    "to": {
+      "5EVv1FqciHzJtPQbA8kBTaPzdSCzLVJ2X6oBTFA198au1qjoML6TjYz75h8w2QUv1": "10000.00000000"
+    },
+    "fee": "0.00005000",
+    "totalAmount": "10000.00005000"
+  },
+  "error": null,
+  "id": null
+}
+```
+
+***
+
+## Sign Raw Transaction
+Applies the node's signature to a raw transaction and returns a modified hexadecimal value.  
+
+Note: If a signed transaction is given as an input, the signature is overwritten.
+
+### Method: `signrawtransaction`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| transaction | string | Yes | The encoded transaction, as returned by [Create Raw Transaction](#create-raw-transaction) |
+
+
+### Output:
+- success: transaction is returned as a hexadecimal string and the error field is set to null. This transaction is not added to the network.
+- fail JSON encoded details with a non-null error and a null result:
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_PARAMETER | The `transaction` parameter is missing or does not represent a valid transaction object. |
+
+### Example:
+GET http://localhost:8081/signrawtransaction?transaction=0300000...0ad2a25212b003ef0259697760e0
+
+```
+{
+{
+	"result": "03000000000000000e313...cd149493f0d973b7d7bb9b6",
+	"error": null,
+	"id": null
+}
+}
+```
+
+***
+
+## Send Raw Transaction
+Takes a hexadecimal representation of a valid, signed transaction and sends it to the network. In order to generate a valid transaction value, use the methods [Create Raw Transaction](#create-raw-transaction) and [Sign Raw Transaction](#sign-raw-transaction).
+
+### Method: `sendrawtransaction`
+### Input parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| transaction | string | Yes | The encoded transaction, as returned by [Create Raw Transaction](#create-raw-transaction) |
+
+
+### Output:
+- success: transaction details are returned as a JSON object and the error field is set to null. This transaction is not added to the network.
+- fail JSON encoded details with a non-null error and a null result:
+
+### Errors:
+| Error | Description |
+| --- | --- |
+| RPC_INVALID_PARAMETER | The `transaction` parameter is missing or does not represent a valid transaction object. |
+| RPC_VERIFY_ERROR | The transaction was not valid, or an unexpected error has occured in the node. Please see the node's log for details. |
+
+### Example:
+GET http://localhost:8081/sendrawtransaction?transaction=03000000000000000e313...cd149493f0d973b7d7bb9b6
+
+```
+{
+  "result": {
+    "id": "13-jbFyKmVfFtV86rjMnbxrmYuUzn3D7T3s6hZU1HfzbjPMT2A4jHhkR56CLsER",
+    "version": 3,
+    "blockHeight": "13",
+    "nonce": "7535",
+    "signature": "36d459...985ec859bb6ca",
+    "pubKey": "3zzdr4iT48AbaVudpGjZQi22fGiz4XupTfweGiiFjGNVVqfx6h4M2CF9H6bKjqTjj",
+    "timestamp": "1551519157",
+    "type": "0",
+    "amount": "10000.00000000",
+    "applied": "0",
+    "checksum": "2d8368037d16aba9b650f3fd5a61a937505a1b43a6989d7ba500e72d7f60d0a2988fc5c5afe997015b8529ec",
+    "from": {
+      "1": "10000.00005000"
+    },
+    "to": {
+      "5EVv1FqciHzJtPQbA8kBTaPzdSCzLVJ2X6oBTFA198au1qjoML6TjYz75h8w2QUv1": "10000.00000000"
+    },
+    "fee": "0.00005000",
+    "totalAmount": "10000.00005000"
+  },
+  "error": null,
+  "id": null
 }
 ```
 
