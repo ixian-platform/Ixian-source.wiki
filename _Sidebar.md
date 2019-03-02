@@ -1,6 +1,9 @@
 API Commands  
 [Add Transaction](API-Documentation#add-transaction)  
-[Create Transaction](API-Documentation#create-transaction)  
+[Create Raw Transaction](API-Documentation#create-raw-transaction)  
+[Decode Raw Transaction](API-Documentation#decode-raw-transaction)  
+[Sign Raw Transaction](API-Documentation#sign-raw-transaction)  
+[Send Raw Transaction](API-Documentation#send-raw-transaction)  
 [Calculate Transaction Fee](API-Documentation#calculate-transaction-fee)  
 [Get Balance](API-Documentation#get-balance)  
 [Get Block](API-Documentation#get-block)  
