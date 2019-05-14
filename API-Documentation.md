@@ -807,7 +807,7 @@ GET http://localhost:8081/servers
 
 ## Transaction list
 Returns the list of applied transactions in the redacted window.
-
+### Method: `txa`
 ### Input parameters:
 None
 
@@ -821,7 +821,7 @@ None
 - fail: JSON encoded details with a non-null error and a null result
 
 ### Example:
-GET http://localhost:8081/tx
+GET http://localhost:8081/txa
 ```
 {
 	"result": {
